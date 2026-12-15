@@ -23,11 +23,10 @@ No test framework is configured yet.
 - React 19 + Vite 7, plain JavaScript (JSX), no TypeScript, router, or state library.
 - `src/main.jsx` mounts `<App />` in `StrictMode`.
 - The whole app lives in `src/App.jsx`, a single component that holds all state with `useState`: the transactions list (hard-coded seed data, not saved anywhere, so it resets on reload), form fields, and the type and category filters. It works out the totals (income, expenses, balance) and the filtered list on every render. Styles are in `src/App.css` (component) and `src/index.css` (global).
-- Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. Categories come from the `categories` array in `App.jsx`, which both the add form and the category filter use.
+- Transaction shape: `{ id, description, amount (number), type: "income" | "expense", category, date: "YYYY-MM-DD" }`. Categories come from the `categories` array in `App.jsx`, which both the add form and the category filter use.
 
 ## Known issues
 
-- `amount` is stored as a **string** (in the seed data and from the form input), so the `reduce` totals concatenate strings instead of adding numbers. This is most likely the intentional bug the README mentions.
 - The seed entry "Freelance Work" has category `salary` but type `expense`, which looks like a data mistake.
 
 ## Lint notes
