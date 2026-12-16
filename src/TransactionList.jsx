@@ -1,8 +1,12 @@
 import { useState } from 'react'
+import ConfirmDialog from './ConfirmDialog.jsx'
 
 function TransactionList({ transactions, categories, onDelete }) {
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
+  const [pendingDelete, setPendingDelete] = useState(null);
+
+  const hasActiveFilters = filterType !== "all" || filterCategory !== "all";
 
   let filteredTransactions = transactions;
   if (filterType !== "all") {
@@ -27,6 +31,17 @@ function TransactionList({ transactions, categories, onDelete }) {
             <option key={cat} value={cat}>{cat}</option>
           ))}
         </select>
+        {hasActiveFilters && (
+          <button
+            className="reset-filters-btn"
+            onClick={() => {
+              setFilterType("all");
+              setFilterCategory("all");
+            }}
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
       <table>
@@ -51,9 +66,7 @@ function TransactionList({ transactions, categories, onDelete }) {
               <td>
                 <button
                   className="delete-btn"
-                  onClick={() => {
-                    if (window.confirm(`Delete "${t.description}"?`)) onDelete(t.id);
-                  }}
+                  onClick={() => setPendingDelete(t)}
                 >
                   Delete
                 </button>
@@ -62,6 +75,21 @@ function TransactionList({ transactions, categories, onDelete }) {
           ))}
         </tbody>
       </table>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete transaction?"
+        message={
+          pendingDelete &&
+          `"${pendingDelete.description}" (${pendingDelete.type === "income" ? "+" : "-"}$${pendingDelete.amount}) will be permanently removed.`
+        }
+        confirmLabel="Delete"
+        onConfirm={() => {
+          onDelete(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }

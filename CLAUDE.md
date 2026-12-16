@@ -25,11 +25,12 @@ No test framework is configured yet.
 - `src/App.jsx` owns the transactions list (hard-coded seed data, not saved anywhere, so it resets on reload) and the `categories` array, and passes them down:
   - `Summary.jsx` receives `transactions` and works out the income, expense and balance totals.
   - `TransactionForm.jsx` keeps its own form state and calls `onAdd(transaction)` to add a transaction.
-  - `TransactionList.jsx` keeps its own type and category filter state and shows the filtered table. Each row's Delete button asks for confirmation with `window.confirm`, then calls `onDelete(id)`. `App` removes the transaction from state.
+  - `TransactionList.jsx` keeps its own type and category filter state and shows the filtered table. A "Reset filters" button appears only when a filter isn't "all". Each row's Delete button saves that transaction in `pendingDelete` state, which opens a `ConfirmDialog`. Confirming calls `onDelete(id)`, and `App` removes the transaction from state.
+  - `ConfirmDialog.jsx` is a reusable modal built on the native `<dialog>` element (`showModal()` is driven by the `open` prop). Escape and backdrop clicks call `onCancel`. Use it instead of `window.confirm`/`alert`.
 - Data flows one way: state that more than one component needs (transactions, categories) lives in `App` and goes down as props, and children report changes back through callbacks (`onAdd`, `onDelete`). State that only one component uses, such as form fields and filters, stays in that component.
 - Totals and the filtered list are worked out on each render from `transactions`, never stored in state.
 - Components sit directly in `src/`, one per file, each with a single default export (which keeps `react-refresh` happy). Shared constants such as `categories` are passed as props rather than imported from a component file.
-- Styles are in `src/App.css` (component) and `src/index.css` (global). Components use plain class names from `App.css` (`summary`, `add-transaction`, `transactions`, `income-amount`, `expense-amount`, …), so keep those class names when you move markup around.
+- Styles are in `src/App.css` (component) and `src/index.css` (global). `index.css` resets every element with `* { margin: 0; padding: 0 }`, which also removes browser defaults that elements like `<dialog>` depend on. For example, `.confirm-dialog` sets `margin: auto` again so it stays centred. Components use plain class names from `App.css` (`summary`, `add-transaction`, `transactions`, `income-amount`, `expense-amount`, …), so keep those class names when you move markup around.
 - Transaction shape: `{ id, description, amount (number), type: "income" | "expense", category, date: "YYYY-MM-DD" }`. `amount` must be a number: `TransactionForm` converts the input with `Number()`, and the totals depend on that.
 
 ## Known issues
