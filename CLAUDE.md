@@ -25,8 +25,8 @@ No test framework is configured yet.
 - `src/App.jsx` owns the transactions list (hard-coded seed data, not saved anywhere, so it resets on reload) and the `categories` array, and passes them down:
   - `Summary.jsx` receives `transactions` and works out the income, expense and balance totals.
   - `TransactionForm.jsx` keeps its own form state and calls `onAdd(transaction)` to add a transaction.
-  - `TransactionList.jsx` keeps its own type and category filter state and shows the filtered table.
-- Data flows one way: state that more than one component needs (transactions, categories) lives in `App` and goes down as props, and children report changes back through callbacks (`onAdd`). State that only one component uses, such as form fields and filters, stays in that component.
+  - `TransactionList.jsx` keeps its own type and category filter state and shows the filtered table. Each row's Delete button asks for confirmation with `window.confirm`, then calls `onDelete(id)`. `App` removes the transaction from state.
+- Data flows one way: state that more than one component needs (transactions, categories) lives in `App` and goes down as props, and children report changes back through callbacks (`onAdd`, `onDelete`). State that only one component uses, such as form fields and filters, stays in that component.
 - Totals and the filtered list are worked out on each render from `transactions`, never stored in state.
 - Components sit directly in `src/`, one per file, each with a single default export (which keeps `react-refresh` happy). Shared constants such as `categories` are passed as props rather than imported from a component file.
 - Styles are in `src/App.css` (component) and `src/index.css` (global). Components use plain class names from `App.css` (`summary`, `add-transaction`, `transactions`, `income-amount`, `expense-amount`, …), so keep those class names when you move markup around.
