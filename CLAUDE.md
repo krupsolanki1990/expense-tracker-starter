@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project context
 
-Starter project for a Claude Code course: a React expense tracker that **intentionally** ships with a bug, a poor UI, and messy code, all meant to be fixed step by step. Don't assume existing patterns are conventions to follow.
+Starter project for a Claude Code course: a React expense tracker that **intentionally** ships with a bug, a poor UI, and messy code, all meant to be fixed step by step. The totals bug is fixed and the single large component has been split into child components (see Architecture). The UI and the rest of the code haven't been cleaned up yet, so don't assume existing patterns are conventions to follow.
 
 ## Commands
 
@@ -22,8 +22,15 @@ No test framework is configured yet.
 
 - React 19 + Vite 7, plain JavaScript (JSX), no TypeScript, router, or state library.
 - `src/main.jsx` mounts `<App />` in `StrictMode`.
-- The whole app lives in `src/App.jsx`, a single component that holds all state with `useState`: the transactions list (hard-coded seed data, not saved anywhere, so it resets on reload), form fields, and the type and category filters. It works out the totals (income, expenses, balance) and the filtered list on every render. Styles are in `src/App.css` (component) and `src/index.css` (global).
-- Transaction shape: `{ id, description, amount (number), type: "income" | "expense", category, date: "YYYY-MM-DD" }`. Categories come from the `categories` array in `App.jsx`, which both the add form and the category filter use.
+- `src/App.jsx` owns the transactions list (hard-coded seed data, not saved anywhere, so it resets on reload) and the `categories` array, and passes them down:
+  - `Summary.jsx` receives `transactions` and works out the income, expense and balance totals.
+  - `TransactionForm.jsx` keeps its own form state and calls `onAdd(transaction)` to add a transaction.
+  - `TransactionList.jsx` keeps its own type and category filter state and shows the filtered table.
+- Data flows one way: state that more than one component needs (transactions, categories) lives in `App` and goes down as props, and children report changes back through callbacks (`onAdd`). State that only one component uses, such as form fields and filters, stays in that component.
+- Totals and the filtered list are worked out on each render from `transactions`, never stored in state.
+- Components sit directly in `src/`, one per file, each with a single default export (which keeps `react-refresh` happy). Shared constants such as `categories` are passed as props rather than imported from a component file.
+- Styles are in `src/App.css` (component) and `src/index.css` (global). Components use plain class names from `App.css` (`summary`, `add-transaction`, `transactions`, `income-amount`, `expense-amount`, …), so keep those class names when you move markup around.
+- Transaction shape: `{ id, description, amount (number), type: "income" | "expense", category, date: "YYYY-MM-DD" }`. `amount` must be a number: `TransactionForm` converts the input with `Number()`, and the totals depend on that.
 
 ## Known issues
 
